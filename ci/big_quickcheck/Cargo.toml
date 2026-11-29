@@ -16,3 +16,8 @@ default-features = false
 [dependencies.num-bigint]
 features = ["quickcheck"]
 path = "../.."
+
+# Until const-num-traits 0.4.0 is on crates.io; this crate is outside the
+# root workspace, so the root patch does not reach it.
+[patch.crates-io]
+const-num-traits = { git = "https://github.com/kaidokert/num-traits", tag = "v0.4.0-alpha.4" }

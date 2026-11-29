@@ -11,9 +11,9 @@ use core::str;
 use core::{i128, u128};
 use core::{i64, u64};
 
+use const_num_traits::Signum as CntSigum;
 use num_integer::{Integer, Roots};
 use num_traits::{Num, One, Pow, Signed, Zero};
-use const_num_traits::Signum as CntSigum;
 
 use self::Sign::{Minus, NoSign, Plus};
 

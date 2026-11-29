@@ -84,7 +84,10 @@ pub(super) fn modpow(x: &BigInt, exponent: &BigInt, modulus: &BigInt) -> BigInt 
     }
 
     // The sign of the result follows the modulus, like `mod_floor`.
-    let (sign, mag) = match (x.sign() == Minus && exponent.is_odd(), modulus.sign() == Minus) {
+    let (sign, mag) = match (
+        x.sign() == Minus && exponent.is_odd(),
+        modulus.sign() == Minus,
+    ) {
         (false, false) => (Plus, result),
         (true, false) => (Plus, &modulus.data - result),
         (false, true) => (Minus, &modulus.data - result),

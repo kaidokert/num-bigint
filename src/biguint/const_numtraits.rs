@@ -30,12 +30,10 @@ use const_num_traits::{
     },
     BorrowingSub, FromByteSlice, HasPersonality, Nct, One, Parity, ToBytes, Zero,
 };
+use core::cmp::Ordering;
+use core::ops::{Add, BitAnd, BitOr, BitXor, Div, Mul, Rem, RemAssign, Shl, Shr, ShrAssign, Sub};
 use modmath_cios::CiosRowOps;
 use num_traits::Zero as NtZero;
-use core::cmp::Ordering;
-use core::ops::{
-    Add, BitAnd, BitOr, BitXor, Div, Mul, Rem, RemAssign, Shl, Shr, ShrAssign, Sub,
-};
 
 const DIGIT_BITS: u32 = big_digit::BITS as u32;
 const DIGIT_BYTES: usize = (DIGIT_BITS / 8) as usize;
@@ -56,12 +54,18 @@ pub struct FixedWidthBigUint {
 impl FixedWidthBigUint {
     /// Construct from a `BigUint` with a declared width.
     pub fn new(value: BigUint, n_limbs: usize) -> Self {
-        Self { inner: value, n_limbs }
+        Self {
+            inner: value,
+            n_limbs,
+        }
     }
 
     /// Construct from a `u64` literal.
     pub fn from_u64(value: u64, n_limbs: usize) -> Self {
-        Self { inner: BigUint::from(value), n_limbs }
+        Self {
+            inner: BigUint::from(value),
+            n_limbs,
+        }
     }
 
     #[inline]
@@ -89,7 +93,10 @@ impl FixedWidthBigUint {
 
 impl Clone for FixedWidthBigUint {
     fn clone(&self) -> Self {
-        Self { inner: self.inner.clone(), n_limbs: self.n_limbs }
+        Self {
+            inner: self.inner.clone(),
+            n_limbs: self.n_limbs,
+        }
     }
 }
 
@@ -128,7 +135,10 @@ impl PartialOrd for FixedWidthBigUint {
 
 impl Default for FixedWidthBigUint {
     fn default() -> Self {
-        Self { inner: BigUint::from(0u32), n_limbs: 1 }
+        Self {
+            inner: BigUint::from(0u32),
+            n_limbs: 1,
+        }
     }
 }
 
@@ -169,7 +179,10 @@ impl Zero for FixedWidthBigUint {
 
 impl One for FixedWidthBigUint {
     fn one() -> Self {
-        Self { inner: BigUint::from(1u32), n_limbs: 1 }
+        Self {
+            inner: BigUint::from(1u32),
+            n_limbs: 1,
+        }
     }
     fn is_one(&self) -> bool {
         self.inner.data.as_slice() == &[1 as BigDigit]
@@ -198,26 +211,53 @@ impl WithPrecision for FixedWidthBigUint {
         self
     }
 
-    fn zero_with_precision(bits_precision: u32) -> Self where Self: Zero {
+    fn zero_with_precision(bits_precision: u32) -> Self
+    where
+        Self: Zero,
+    {
         let n = bits_precision.div_ceil(DIGIT_BITS) as usize;
-        Self { inner: BigUint::from(0u32), n_limbs: n }
+        Self {
+            inner: BigUint::from(0u32),
+            n_limbs: n,
+        }
     }
 
-    fn one_with_precision(bits_precision: u32) -> Self where Self: One {
+    fn one_with_precision(bits_precision: u32) -> Self
+    where
+        Self: One,
+    {
         let n = bits_precision.div_ceil(DIGIT_BITS) as usize;
-        Self { inner: BigUint::from(1u32), n_limbs: n }
+        Self {
+            inner: BigUint::from(1u32),
+            n_limbs: n,
+        }
     }
 
     fn widen_to_precision_of(self, witness: &Self) -> Self {
-        Self { inner: self.inner, n_limbs: witness.n_limbs }
+        Self {
+            inner: self.inner,
+            n_limbs: witness.n_limbs,
+        }
     }
 
-    fn zero_with_precision_of(witness: &Self) -> Self where Self: Zero {
-        Self { inner: BigUint::from(0u32), n_limbs: witness.n_limbs }
+    fn zero_with_precision_of(witness: &Self) -> Self
+    where
+        Self: Zero,
+    {
+        Self {
+            inner: BigUint::from(0u32),
+            n_limbs: witness.n_limbs,
+        }
     }
 
-    fn one_with_precision_of(witness: &Self) -> Self where Self: One {
-        Self { inner: BigUint::from(1u32), n_limbs: witness.n_limbs }
+    fn one_with_precision_of(witness: &Self) -> Self
+    where
+        Self: One,
+    {
+        Self {
+            inner: BigUint::from(1u32),
+            n_limbs: witness.n_limbs,
+        }
     }
 }
 
@@ -227,14 +267,18 @@ impl Parity for FixedWidthBigUint {
     fn is_odd(self) -> bool {
         self.inner.data.first().map_or(false, |d| d & 1 == 1)
     }
-    fn is_even(self) -> bool { !Parity::is_odd(self) }
+    fn is_even(self) -> bool {
+        !Parity::is_odd(self)
+    }
 }
 
 impl Parity for &FixedWidthBigUint {
     fn is_odd(self) -> bool {
         self.inner.data.first().map_or(false, |d| d & 1 == 1)
     }
-    fn is_even(self) -> bool { !Parity::is_odd(self) }
+    fn is_even(self) -> bool {
+        !Parity::is_odd(self)
+    }
 }
 
 // ── Operator traits ───────────────────────────────────────────────────────────
@@ -296,7 +340,10 @@ impl Shr<usize> for FixedWidthBigUint {
     type Output = Self;
     fn shr(self, n: usize) -> Self {
         let limbs = self.n_limbs;
-        Self { inner: self.inner >> n, n_limbs: limbs }
+        Self {
+            inner: self.inner >> n,
+            n_limbs: limbs,
+        }
     }
 }
 impl ShrAssign<usize> for FixedWidthBigUint {
@@ -308,7 +355,10 @@ impl Shl<usize> for FixedWidthBigUint {
     type Output = Self;
     fn shl(self, n: usize) -> Self {
         let limbs = self.n_limbs;
-        Self { inner: self.inner << n, n_limbs: limbs }
+        Self {
+            inner: self.inner << n,
+            n_limbs: limbs,
+        }
     }
 }
 
@@ -351,7 +401,10 @@ impl WrappingMul for FixedWidthBigUint {
     type Output = Self;
     fn wrapping_mul(self, rhs: Self) -> Self {
         let n = self.n_limbs.max(rhs.n_limbs);
-        Self { inner: self.inner * rhs.inner, n_limbs: n }
+        Self {
+            inner: self.inner * rhs.inner,
+            n_limbs: n,
+        }
     }
 }
 
@@ -383,7 +436,13 @@ impl OverflowingSub for FixedWidthBigUint {
     fn overflowing_sub(self, rhs: Self) -> (Self, bool) {
         let n = self.n_limbs.max(rhs.n_limbs);
         if self.inner >= rhs.inner {
-            (Self { inner: self.inner - rhs.inner, n_limbs: n }, false)
+            (
+                Self {
+                    inner: self.inner - rhs.inner,
+                    n_limbs: n,
+                },
+                false,
+            )
         } else {
             let inner = Self::width_modulus(n) + self.inner - rhs.inner;
             (Self { inner, n_limbs: n }, true)
@@ -407,7 +466,10 @@ impl CheckedAdd for FixedWidthBigUint {
     type Output = Self;
     fn checked_add(self, rhs: Self) -> Option<Self> {
         let n = self.n_limbs.max(rhs.n_limbs);
-        Some(Self { inner: self.inner + rhs.inner, n_limbs: n })
+        Some(Self {
+            inner: self.inner + rhs.inner,
+            n_limbs: n,
+        })
     }
 }
 
@@ -415,7 +477,10 @@ impl CheckedMul for FixedWidthBigUint {
     type Output = Self;
     fn checked_mul(self, rhs: Self) -> Option<Self> {
         let n = self.n_limbs.max(rhs.n_limbs);
-        Some(Self { inner: self.inner * rhs.inner, n_limbs: n })
+        Some(Self {
+            inner: self.inner * rhs.inner,
+            n_limbs: n,
+        })
     }
 }
 
@@ -434,7 +499,10 @@ impl BorrowingSub for FixedWidthBigUint {
                 .expect("borrowing_sub: wrapped value must be non-negative");
             (wrapped, true)
         } else {
-            (diff.to_biguint().expect("borrowing_sub: non-negative"), false)
+            (
+                diff.to_biguint().expect("borrowing_sub: non-negative"),
+                false,
+            )
         };
         (Self { inner, n_limbs: n }, borrow_out)
     }
@@ -453,7 +521,16 @@ impl CarryingMul for FixedWidthBigUint {
         let modulus = Self::width_modulus(n);
         let lo = product.clone() & (&modulus - BigUint::from(1u32));
         let hi = product >> width;
-        (Self { inner: lo, n_limbs: n }, Self { inner: hi, n_limbs: n })
+        (
+            Self {
+                inner: lo,
+                n_limbs: n,
+            },
+            Self {
+                inner: hi,
+                n_limbs: n,
+            },
+        )
     }
 
     fn carrying_mul_add(self, rhs: Self, carry: Self, add: Self) -> (Self, Self) {
@@ -463,7 +540,16 @@ impl CarryingMul for FixedWidthBigUint {
         let modulus = Self::width_modulus(n);
         let lo = product.clone() & (&modulus - BigUint::from(1u32));
         let hi = product >> width;
-        (Self { inner: lo, n_limbs: n }, Self { inner: hi, n_limbs: n })
+        (
+            Self {
+                inner: lo,
+                n_limbs: n,
+            },
+            Self {
+                inner: hi,
+                n_limbs: n,
+            },
+        )
     }
 }
 
@@ -493,11 +579,17 @@ impl ToBytes for FixedWidthBigUint {
 impl FromByteSlice for FixedWidthBigUint {
     fn from_be_slice(bytes: &[u8]) -> Result<Self, ByteSliceError> {
         let n = bytes.len().div_ceil(DIGIT_BYTES).max(1);
-        Ok(Self { inner: BigUint::from_bytes_be(bytes), n_limbs: n })
+        Ok(Self {
+            inner: BigUint::from_bytes_be(bytes),
+            n_limbs: n,
+        })
     }
     fn from_le_slice(bytes: &[u8]) -> Result<Self, ByteSliceError> {
         let n = bytes.len().div_ceil(DIGIT_BYTES).max(1);
-        Ok(Self { inner: BigUint::from_bytes_le(bytes), n_limbs: n })
+        Ok(Self {
+            inner: BigUint::from_bytes_le(bytes),
+            n_limbs: n,
+        })
     }
 }
 

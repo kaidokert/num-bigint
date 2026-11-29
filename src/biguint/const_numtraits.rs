@@ -656,7 +656,7 @@ impl CiosRowOps for FixedWidthBigUint {
         // Word 0: discard the shifted-out low digit, keep carry.
         let p0 = s * multiplicand.inner.data.get(0).copied().unwrap_or(0) as u128
             + acc.inner.data.get(0).copied().unwrap_or(0) as u128;
-        let mut carry = (p0 >> DIGIT_BITS) as u64;
+        let mut carry = (p0 >> DIGIT_BITS) as crate::Digit;
         // Words 1..n: accumulate and shift down one position.
         let mut j = 1;
         while j < n {
@@ -664,7 +664,7 @@ impl CiosRowOps for FixedWidthBigUint {
             let a = acc.inner.data.get(j).copied().unwrap_or(0) as u128;
             let product = s * m + a + carry as u128;
             acc.inner.data[j - 1] = product as crate::Digit;
-            carry = (product >> DIGIT_BITS) as u64;
+            carry = (product >> DIGIT_BITS) as crate::Digit;
             j += 1;
         }
         let (sum, overflow) = acc_hi.overflowing_add(carry);
@@ -752,12 +752,13 @@ mod tests {
 
     #[test]
     fn carrying_mul_splits() {
-        let a = fw(u32::MAX as u64, 1);
-        let b = fw(u32::MAX as u64, 1);
+        // (2^d - 1)^2 = (2^d - 2) * 2^d + 1, for either digit width d.
+        let max = crate::Digit::MAX;
+        let a = fw(max as u64, 1);
+        let b = fw(max as u64, 1);
         let (lo, hi) = a.carrying_mul(b, fw(0, 1));
-        let expected: u64 = (u32::MAX as u64) * (u32::MAX as u64);
-        assert_eq!(lo.word(0), expected);
-        assert_eq!(hi.word(0), 0);
+        assert_eq!(lo.word(0), 1);
+        assert_eq!(hi.word(0), max - 1);
     }
 
     #[test]
